@@ -4888,7 +4888,7 @@ Return tasks for: ${batch.join(', ')}`;
       const prompt = buildTodayPrompt(
         garden, weatherData, signals, monthName, calendarTasks, existingTasks, isRefresh
       ) + (libraryCtxWeek ? `\n\n${libraryCtxWeek}` : '');
-      const raw = await callAI(prompt, 1400, undefined, provider, userKey);
+      const raw = await callAI(prompt, 4000, undefined, provider, userKey);
       const payload = validateTodayResponse(raw);
 
       if (isRefresh) {
