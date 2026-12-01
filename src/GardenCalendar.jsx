@@ -3435,7 +3435,7 @@ ${metaCtx} Existing plants: ${existingList}.
 Suggest plants to fill each gap period. Return ONLY valid JSON, no markdown:
 [{ "months": "<e.g. Nov–Jan>", "suggestions": ["<plant 1>", "<plant 2>", "<plant 3>"] }]
 Rules: 2–3 suggestions per gap, climate-appropriate, not already in the existing plant list, common nursery-available plants only.`,
-        500, undefined, provider, userKey
+        2000, undefined, provider, userKey
       );
       if (Array.isArray(result)) {
         try { localStorage.setItem(cacheKey, JSON.stringify(result)); } catch {}
@@ -4015,7 +4015,7 @@ Return ONLY valid JSON, no markdown:
 {"vegetables":["name1","name2","name3","name4","name5","name6","name7","name8"],"herbs":["name1","name2","name3","name4","name5","name6","name7","name8"],"fruit":["name1","name2","name3","name4","name5","name6","name7","name8"],"flowers":["name1","name2","name3","name4","name5","name6","name7","name8"],"trees":["name1","name2","name3","name4","name5","name6","name7","name8"],"shrubs":["name1","name2","name3","name4","name5","name6","name7","name8"]}
 Rules: 8 items per category, common names only, ordered most→least popular.
 Respond entirely in ${langName()}. Use ${langName()} for all plant names and descriptions.`,
-            500, undefined, provider, userKey
+            3000, undefined, provider, userKey
           );
           if (rid !== prefetchIdRef.current) return;
           // Map category names to our internal keys
@@ -4778,7 +4778,7 @@ Example format:
 Return tasks for: ${batch.join(', ')}`;
 
     try {
-      const raw = await callAI(prompt, 1200, undefined, provider, userKey);
+      const raw = await callAI(prompt, 4000, undefined, provider, userKey);
       // raw should be { "April": [...], "May": [...], ... }
       if (!raw || typeof raw !== 'object') return null;
       const calendarTasks = {};
@@ -5202,7 +5202,7 @@ confidence medium = you know the garden exists and broadly what it contains but 
 known_for: the garden defining characteristic regardless of season.
 ${chosenSoFar.length > 0 ? "\nDo NOT suggest any of these (already recommended): " + chosenSoFar.join(", ") + ". Choose a genuinely different garden." : ""}
 Respond entirely in ${langName()}.`,
-          800, undefined, provider, userKey);
+          2500, undefined, provider, userKey);
         // Handle "none" response — no suitable garden found
         if (!result.name || result.name === "none") {
           setInspos(prev => ({ ...prev, [monthName]: { state:"none", data:null } }));
@@ -5221,7 +5221,7 @@ Respond entirely in ${langName()}.`,
         if (e.message && e.message.includes('JSON parse failed')) {
           try {
             const retry = await callClaude(`You are a garden visiting expert. Recommend ONE public garden to visit within a reasonable journey of ${city} in ${monthName}. Return ONLY valid JSON: {"name":"<Garden name>","organisation":"<operator>","location":"<Town, Region>","distance":"<journey time from ${city}>","highlight":"<seasonal highlight 10-20 words>","known_for":"<8-15 words>","confidence":"high or medium"}`,
-              800, undefined, provider, userKey);
+              2500, undefined, provider, userKey);
             if (retry.name && retry.name !== 'none') {
               setInspos(prev => ({ ...prev, [monthName]: { state:'done', data:retry } }));
             } else {
@@ -5300,7 +5300,7 @@ Rules:
 - Tone: curious and encouraging. Never alarming.
 - context + suggestion together under 35 words per item.${companionsRule}
 Respond entirely in ${langName()}.`;
-      const result = await callClaude(prompt, 900, undefined, provider, userKey);
+      const result = await callClaude(prompt, 3000, undefined, provider, userKey);
       setInsights({state:"done", items:result.items||[], allLookingGood:result.allLookingGood, goodNewsLine:result.goodNewsLine, companions:result.companions||[]});
     } catch(e) {
       setInsights({state:"error", items:[]});
@@ -5373,7 +5373,7 @@ Rules: months must have exactly 12 integers (0-3), 0=Jan to 11=Dec. Include ALL 
 
     try {
       const chunkResults = await Promise.all(
-        chunks.map(chunk => callClaude(buildPrompt(chunk), 800, undefined, provider, userKey))
+        chunks.map(chunk => callClaude(buildPrompt(chunk), 2500, undefined, provider, userKey))
       );
       const merged = Object.assign({}, ...chunkResults.filter(r => r && typeof r === "object" && !Array.isArray(r)));
       if (Object.keys(merged).length > 0) {
